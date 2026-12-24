@@ -34,7 +34,7 @@ function fresh(old){
 }
 function start(){
  var c0=null;try{c0=localStorage.getItem(K)}catch(e){}
- if(good(c0)){open_(c0);fresh(c0);return}
+ if(good(c0)){var o=function(){setTimeout(function(){open_(c0);fresh(c0)},0)};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',o);else o();return}
  var s=document.getElementById('s'),m=document.getElementById('m'),b=document.getElementById('b'),n=0;s.style.display='';b.hidden=true;m.textContent='جارٍ فتح الصفحة. انتظر ثواني.';
  (function go(){get(A+'?api=page&v='+Date.now(),{},45000).then(function(h){if(!good(h))throw new Error('page');try{localStorage.setItem(K,h)}catch(e){}open_(h)}).catch(function(){
   if(++n<3)return wait(1500*n).then(go);var h=null;try{h=localStorage.getItem(K)}catch(e){}
