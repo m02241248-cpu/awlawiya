@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>مساعد الاعتماد المدرسي</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Tahoma,Arial,sans-serif;background:#f4f7fa;color:#1c2b39;text-align:center;line-height:1.9}main{padding:24px;max-width:420px}h1{font-size:24px;color:#1f4e79;margin:0 0 8px}p{font-size:18px;margin:0 0 16px}button{font:inherit;font-size:18px;padding:12px 28px;border:0;border-radius:8px;background:#1f4e79;color:#fff;cursor:pointer}.s{width:44px;height:44px;margin:16px auto;border:5px solid #c9d8e6;border-top-color:#1f4e79;border-radius:50%;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}</style></head>
+<body><main><h1>مساعد الاعتماد المدرسي</h1><div class="s" id="s"></div><p id="m" role="status">جارٍ فتح الصفحة. انتظر ثواني.</p><button id="b" hidden>حاول مرة أخرى</button></main>
+<script>
+(function(){
+var A='https://script.google.com/macros/s/AKfycbwvwAO5rFIlnZOxY2FJamdWCZXD3juczGtb62Rc0U4rjTQehnnmiYLjsE50LqKMLqa0ZA/exec',Q=new URLSearchParams(location.search),K='etimad-page';
+function wait(t){return new Promise(function(r){setTimeout(r,t)})}
+function get(u,o,ms){var c=window.AbortController?new AbortController():null,t=c&&setTimeout(function(){c.abort()},ms);o=o||{};o.credentials='omit';o.redirect='follow';if(c)o.signal=c.signal;return fetch(u,o).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.text()}).then(function(x){clearTimeout(t);return x},function(e){clearTimeout(t);throw e})}
+function good(h){return h&&h.indexOf('id="rules"')>0&&h.indexOf('</html>')>0}
+/* بديل لأوامر جوجل: يرسل الطلب مباشرة بلا حساب */
+function call(fn,a,ok,no){
+ var id=Date.now().toString(36)+Math.random().toString(36).slice(2,12)+'x',body=JSON.stringify({fn:fn,a:a,id:id}),n=0;
+ (function go(){get(A,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body},240000).then(function(x){var r;try{r=JSON.parse(x)}catch(e){throw new Error('reply')}if(r.ok)ok&&ok(r.r);else no&&no(new Error(r.e))}).catch(function(e){if(fn==='saveFile'&&++n<3)return wait(2500*n).then(go);no&&no(new Error('الاتصال ضعيف. تأكد من الإنترنت، ثم حاول مرة أخرى.'))})})();
+}
+function run(ok,no){return{withSuccessHandler:function(f){return run(f,no)},withFailureHandler:function(f){return run(ok,f)},saveFile:function(a){call('saveFile',a,ok,no)},progress:function(a){call('progress',a,ok,no)}}}
+function open_(h){
+ var q={who:(Q.get('who')||'').replace(/[^a-z]/g,'').slice(0,20),t:(Q.get('t')||'').replace(/[^0-9]/g,'').slice(0,2),s:Q.get('s')==='1'?1:0};
+ h=h.replace(/window\.SAVE=\{[^\n]*?\}(?=<\/script>)/,function(x){try{q.pg=JSON.parse(x.slice(12)).pg}catch(e){}return 'window.SAVE='+JSON.stringify(q).replace(/</g,'\\u003c')});
+ window.google={script:{run:run(),url:{getLocation:function(f){setTimeout(function(){f({hash:location.hash.slice(1),parameter:q})},0)}},history:{replace:function(s,p){try{history.replaceState(null,'',location.pathname+'?'+new URLSearchParams(p||{}))}catch(e){}}}}};
+ document.open();document.write(h);document.close();
+}
+function start(){
+ var s=document.getElementById('s'),m=document.getElementById('m'),b=document.getElementById('b'),n=0;s.style.display='';b.hidden=true;m.textContent='جارٍ فتح الصفحة. انتظر ثواني.';
+ (function go(){get(A+'?api=page&v='+Date.now(),{},45000).then(function(h){if(!good(h))throw new Error('page');try{localStorage.setItem(K,h)}catch(e){}open_(h)}).catch(function(){
+  if(++n<3)return wait(1500*n).then(go);var h=null;try{h=localStorage.getItem(K)}catch(e){}
+  if(good(h))return open_(h);s.style.display='none';b.hidden=false;m.textContent='لم تفتح الصفحة. تأكد من الإنترنت، ثم اضغط الزر.'})})();
+}
+document.getElementById('b').onclick=start;start();
+})();
+</script></body></html>
