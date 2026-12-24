@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>مساعد الاعتماد المدرسي</title>
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
 <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Tahoma,Arial,sans-serif;background:#f4f7fa;color:#1c2b39;text-align:center;line-height:1.9}main{padding:24px;max-width:420px}h1{font-size:24px;color:#1f4e79;margin:0 0 8px}p{font-size:18px;margin:0 0 16px}button{font:inherit;font-size:18px;padding:12px 28px;border:0;border-radius:8px;background:#1f4e79;color:#fff;cursor:pointer}.s{width:44px;height:44px;margin:16px auto;border:5px solid #c9d8e6;border-top-color:#1f4e79;border-radius:50%;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}</style></head>
 <body><main><h1>مساعد الاعتماد المدرسي</h1><div class="s" id="s"></div><p id="m" role="status">جارٍ فتح الصفحة. انتظر ثواني.</p><button id="b" hidden>حاول مرة أخرى</button></main>
 <script>
@@ -20,7 +21,20 @@ function open_(h){
  window.google={script:{run:run(),url:{getLocation:function(f){setTimeout(function(){f({hash:location.hash.slice(1),parameter:q})},0)}},history:{replace:function(s,p){try{history.replaceState(null,'',location.pathname+'?'+new URLSearchParams(p||{}))}catch(e){}}}}};
  document.open();document.write(h);document.close();
 }
+/* يفتح النسخة المحفوظة فورًا، ثم يجلب الأحدث في الخلفية */
+function core(h){return h.replace(/window\.SAVE=\{[^\n]*?\}(?=<\/script>)/,'')}
+function fresh(old){
+ var used=0,n=0,f=function(){used=1};['pointerdown','keydown','touchstart','wheel'].forEach(function(e){window.addEventListener(e,f,{passive:true,capture:true})});
+ setTimeout(function go(){get(A+'?api=page&v='+Date.now(),{},45000).then(function(h){
+  if(!good(h))return;try{localStorage.setItem(K,h)}catch(e){return}
+  if(core(h)===core(old))return;var c=0;try{c=+(sessionStorage.getItem('etimad-re')||0);sessionStorage.setItem('etimad-re',c+1)}catch(e){c=9}
+  if(!used&&c<3&&!location.hash)return location.reload();
+  var b=document.createElement('button');b.textContent='نسخة أحدث جاهزة. اضغط للتحديث';b.style.cssText='position:fixed;inset:auto 16px 84px;margin:auto;max-width:340px;z-index:20;box-shadow:0 6px 24px #0005';b.onclick=function(){location.reload()};document.body.appendChild(b);
+ }).catch(function(){if(++n<2)setTimeout(go,6000)})},600);
+}
 function start(){
+ var c0=null;try{c0=localStorage.getItem(K)}catch(e){}
+ if(good(c0)){open_(c0);fresh(c0);return}
  var s=document.getElementById('s'),m=document.getElementById('m'),b=document.getElementById('b'),n=0;s.style.display='';b.hidden=true;m.textContent='جارٍ فتح الصفحة. انتظر ثواني.';
  (function go(){get(A+'?api=page&v='+Date.now(),{},45000).then(function(h){if(!good(h))throw new Error('page');try{localStorage.setItem(K,h)}catch(e){}open_(h)}).catch(function(){
   if(++n<3)return wait(1500*n).then(go);var h=null;try{h=localStorage.getItem(K)}catch(e){}
