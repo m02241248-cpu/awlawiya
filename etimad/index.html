@@ -23,20 +23,23 @@ function open_(h){
 }
 /* يفتح النسخة المحفوظة فورًا، ثم يجلب الأحدث في الخلفية */
 function core(h){return h.replace(/window\.SAVE=\{[^\n]*?\}(?=<\/script>)/,'')}
-function fresh(old){
- var used=0,n=0,f=function(){used=1};['pointerdown','keydown','touchstart','wheel'].forEach(function(e){window.addEventListener(e,f,{passive:true,capture:true})});
- setTimeout(function go(){get(A+'?api=page&v='+Date.now(),{},45000).then(function(h){
+function fresh(old,skip){
+ var used=0,n=0,last=Date.now(),bt=0,f=function(){used=1};['pointerdown','keydown','touchstart','wheel'].forEach(function(e){window.addEventListener(e,f,{passive:true,capture:true})});
+ function go(){last=Date.now();get(A+'?api=page&v='+Date.now(),{},45000).then(function(h){
   if(!good(h))return;try{localStorage.setItem(K,h)}catch(e){return}
-  if(core(h)===core(old))return;var c=0;try{c=+(sessionStorage.getItem('etimad-re')||0);sessionStorage.setItem('etimad-re',c+1)}catch(e){c=9}
+  if(core(h)===core(old)||bt)return;var c=0;try{c=+(sessionStorage.getItem('etimad-re')||0);sessionStorage.setItem('etimad-re',c+1)}catch(e){c=9}
   if(!used&&c<3&&!location.hash)return location.reload();
-  var b=document.createElement('button');b.textContent='نسخة أحدث جاهزة. اضغط للتحديث';b.style.cssText='position:fixed;inset:auto 16px 84px;margin:auto;max-width:340px;z-index:20;box-shadow:0 6px 24px #0005';b.onclick=function(){location.reload()};document.body.appendChild(b);
- }).catch(function(){if(++n<2)setTimeout(go,6000)})},600);
+  bt=1;var b=document.createElement('button');b.textContent='نسخة أحدث جاهزة. اضغط للتحديث';b.style.cssText='position:fixed;inset:auto 16px 84px;margin:auto;max-width:340px;z-index:20;box-shadow:0 6px 24px #0005';b.onclick=function(){location.reload()};document.body.appendChild(b);
+ }).catch(function(){if(++n<2)setTimeout(go,6000)})}
+ if(!skip)setTimeout(go,600);
+ /* عند الرجوع إلى صفحة مفتوحة من قبل */
+ document.addEventListener('visibilitychange',function(){if(!document.hidden&&!bt&&Date.now()-last>60000){n=0;try{sessionStorage.removeItem('etimad-re')}catch(e){}go()}});
 }
 function start(){
  var c0=null;try{c0=localStorage.getItem(K)}catch(e){}
  if(good(c0)){var o=function(){setTimeout(function(){open_(c0);fresh(c0)},0)};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',o);else o();return}
  var s=document.getElementById('s'),m=document.getElementById('m'),b=document.getElementById('b'),n=0;s.style.display='';b.hidden=true;m.textContent='جارٍ فتح الصفحة. انتظر ثواني.';
- (function go(){get(A+'?api=page&v='+Date.now(),{},45000).then(function(h){if(!good(h))throw new Error('page');try{localStorage.setItem(K,h)}catch(e){}open_(h)}).catch(function(){
+ (function go(){get(A+'?api=page&v='+Date.now(),{},45000).then(function(h){if(!good(h))throw new Error('page');try{localStorage.setItem(K,h)}catch(e){}open_(h);fresh(h,1)}).catch(function(){
   if(++n<3)return wait(1500*n).then(go);var h=null;try{h=localStorage.getItem(K)}catch(e){}
   if(good(h))return open_(h);s.style.display='none';b.hidden=false;m.textContent='لم تفتح الصفحة. تأكد من الإنترنت، ثم اضغط الزر.'})})();
 }
