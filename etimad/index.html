@@ -34,7 +34,7 @@ function fresh(old,skip){
  var used=0,n=0,last=Date.now(),bt=0,f=function(e){var t=e.target;if(e.type==='input'||(t&&t.closest&&t.closest('button,canvas,input,textarea,label')))used=1};['pointerdown','input'].forEach(function(e){window.addEventListener(e,f,{passive:true,capture:true})});
  function go(){last=Date.now();get(A+'?api=page&v='+Date.now(),{},45000).then(function(h){
   if(!good(h))throw new Error('page');return put(h).then(function(ok){
-  if(core(h)===core(old)||bt)return;var re=function(){ok?location.reload():(open_(h),fresh(h,1))};var c=0;try{c=+(sessionStorage.getItem('etimad-re')||0);sessionStorage.setItem('etimad-re',c+1)}catch(e){c=9}
+  if(core(h)===core(old)){try{sessionStorage.removeItem('etimad-re')}catch(e){}return}if(bt)return;var re=function(){ok?location.reload():(open_(h),fresh(h,1))};var c=0;try{c=+(sessionStorage.getItem('etimad-re')||0);sessionStorage.setItem('etimad-re',c+1)}catch(e){c=9}
   if(!used&&c<3&&!location.hash)return re();
   bt=1;var b=document.createElement('button');b.textContent='نسخة أحدث جاهزة. اضغط للتحديث';b.style.cssText='position:fixed;inset:12px 16px auto;margin:auto;max-width:360px;width:auto;min-height:56px;padding:14px 20px;font-size:18px;font-weight:700;color:#fff;background:#b45309;border:0;border-radius:14px;justify-content:center;z-index:99;box-shadow:0 6px 24px #0006';b.onclick=re;document.body.appendChild(b);
  })}).catch(function(){if(++n<2)setTimeout(go,6000)})}
